@@ -5,11 +5,11 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const OWNER = 'e71b9d99-b92e-4889-946b-6f2f5955a971';
 
+// Owner's definition, 2026-12-07: "Bug is anything that is present but not working.
+// Feature is what is not currently present."
 const SYSTEM =
-  'You sort software work requests. Reply with exactly one word: "bug" if the request is about something ' +
-  'that is broken, wrong, missing data, an error, or not working as it should (including data fixes and access ' +
-  'problems); "feature" if it asks for something new, a new screen, field, report, integration or a change in ' +
-  'how something works.';
+  'You sort work requests. Reply with exactly one word. "bug": the request is about something that is already ' +
+  'present but not working. "feature": the request asks for something that is not currently present.';
 
 // Groq (same key and model the other apps use). Any failure means "bug": the stricter, same-working-day date.
 async function decide(apiKey: string, title: string, description: string): Promise<'bug' | 'feature'> {
