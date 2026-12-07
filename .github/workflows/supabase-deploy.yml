@@ -54,6 +54,11 @@ jobs:
       - name: Push database migrations
         run: |
           if [ -d supabase/migrations ]; then supabase db push --linked --yes; else echo "no migrations"; fi
+      - name: Set function secrets
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          if [ -n "$GROQ_API_KEY" ]; then supabase secrets set GROQ_API_KEY="$GROQ_API_KEY" --project-ref "$SUPABASE_PROJECT_ID" --yes; fi
       - name: Determine functions to deploy
         id: changed
         run: |
