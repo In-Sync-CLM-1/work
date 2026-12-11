@@ -269,7 +269,9 @@ Deno.serve(async (req) => {
       });
 
       // ── Compute org-level stats ────────────────────────────────────────────
-      const orgCompleted = periodTasks.filter((t) => t.status === 'completed').length;
+      // A completed task closes by itself 5 days later; it is still completed work.
+      const isDone = (status: string) => status === 'completed' || status === 'closed';
+      const orgCompleted = periodTasks.filter((t) => isDone(t.status)).length;
       const orgInProgress = periodTasks.filter((t) => t.status === 'in_progress').length;
       const orgOverdue = periodTasks.filter(
         (t) => t.due_date && new Date(t.due_date) < now && ['pending', 'in_progress'].includes(t.status),
@@ -285,7 +287,7 @@ Deno.serve(async (req) => {
         if (!userMap.has(uid)) userMap.set(uid, { completed: 0, inProgress: 0, overdue: 0, total: 0, onTime: 0 });
         const s = userMap.get(uid)!;
         s.total++;
-        if (t.status === 'completed') {
+        if (isDone(t.status)) {
           s.completed++;
           if (t.completed_at && t.due_date && new Date(t.completed_at) <= new Date(t.due_date + 'T23:59:59')) s.onTime++;
         } else if (t.status === 'in_progress') {

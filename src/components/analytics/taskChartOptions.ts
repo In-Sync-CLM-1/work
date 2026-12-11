@@ -192,7 +192,7 @@ export function taskTrendOption(
   };
 }
 
-/** How long tasks take, start to sign-off. */
+/** How long tasks take, created to completed. */
 export function turnaroundHistogramOption(
   v: VizTokens,
   buckets: { label: string; count: number }[],
@@ -206,12 +206,12 @@ export function turnaroundHistogramOption(
       axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(128,128,128,0.08)' } },
       formatter: (ps: { dataIndex: number }[]) => {
         const b = buckets[ps[0].dataIndex];
-        return `<b>${b.count} task${b.count === 1 ? '' : 's'}</b><br/><span style="color:${v.inkMuted}">signed off within ${b.label} day${b.label === '1' ? '' : 's'}</span>`;
+        return `<b>${b.count} task${b.count === 1 ? '' : 's'}</b><br/><span style="color:${v.inkMuted}">completed within ${b.label} day${b.label === '1' ? '' : 's'}</span>`;
       },
     },
     xAxis: {
       type: 'category', data: buckets.map((b) => b.label),
-      name: 'Days from created to signed off', nameLocation: 'middle', nameGap: 32,
+      name: 'Days from created to completed', nameLocation: 'middle', nameGap: 32,
       nameTextStyle: { fontSize: 11, color: v.inkMuted },
       ...axisCommon(v), splitLine: { show: false },
     },
