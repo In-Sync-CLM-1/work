@@ -174,14 +174,18 @@ export function useTeamTaskAnalytics(
     const doneInRange = doneTasks.length;
     const completionRatePct = createdInRange > 0 ? Math.round((doneInRange / createdInRange) * 100) : 0;
 
-    // Sign-off is the finish line, so turnaround is measured to closed_at,
-    // falling back to completed_at for rows that predate sign-off.
-    const finishedAt = (t: TaskRow) => t.closed_at || t.completed_at;
-    const turnaroundDays = doneTasks
-      .filter((t) => finishedAt(t))
-      .map((t) =>
-        Math.max(0, Math.round((toDate(finishedAt(t)!).getTime() - toDate(t.created_at).getTime()) / DAY)),
-      );
+    // When the task was signed off, for the monthly trend.
+    const signedOffAt = (t: TaskRow) => t.closed_at || t.completed_at;
+    // Being on time is judged on when the work was completed: tasks close by
+    // themselves 5 days later, which says nothing about the doer.
+    const finishedAt = (t: TaskRow) => t.completed_at || t.closed_at;
+    // Turnaround runs from created to completed, never to closed. A task with
+    // no completion date has no turnaround.
+    const turnaroundOf = (t: TaskRow) =>
+      (t.status === 'completed' || t.status === 'closed') && t.completed_at
+        ? Math.max(0, Math.round((toDate(t.completed_at).getTime() - toDate(t.created_at).getTime()) / DAY))
+        : null;
+    const turnaroundDays = rangeTasks.map(turnaroundOf).filter((d): d is number => d !== null);
     const avgTurnaroundDays = turnaroundDays.length
       ? Math.round(turnaroundDays.reduce((a, b) => a + b, 0) / turnaroundDays.length)
       : null;
@@ -232,7 +236,7 @@ export function useTeamTaskAnalytics(
       if (idx !== undefined) createdByMonth[idx] += 1;
     }
     for (const t of doneTasks) {
-      const f = finishedAt(t);
+      const f = signedOffAt(t);
       if (!f) continue;
       const idx = monthIdx.get(ym(f));
       if (idx !== undefined) doneByMonth[idx] += 1;
@@ -296,13 +300,12 @@ export function useTeamTaskAnalytics(
         byAssignee.set(t.assigned_to, a);
       }
       a.total += 1;
+      const turnaround = turnaroundOf(t);
+      if (turnaround !== null) a.turn.push(turnaround);
       if (isDone(t.status)) {
         a.done += 1;
         const f = finishedAt(t);
-        if (f) {
-          a.turn.push(Math.max(0, Math.round((toDate(f).getTime() - toDate(t.created_at).getTime()) / DAY)));
-          if (toDate(f) <= toDate(t.due_date)) a.onTime += 1;
-        }
+        if (f && toDate(f) <= toDate(t.due_date)) a.onTime += 1;
       } else if (t.status === 'in_progress') a.inProgress += 1;
       else if (t.status === 'pending') a.pending += 1;
       else if (t.status === 'completed') a.awaitingSignoff += 1;

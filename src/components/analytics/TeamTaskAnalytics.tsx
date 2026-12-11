@@ -103,7 +103,7 @@ export function TeamTaskAnalytics({ departmentId, teamLabel }: Props) {
             <StatTile
               label="Avg turnaround"
               value={a.kpis.avgTurnaroundDays === null ? '—' : `${a.kpis.avgTurnaroundDays}d`}
-              sub="created → signed off"
+              sub="created → completed"
             />
           </div>
 
@@ -239,7 +239,7 @@ export function TeamTaskAnalytics({ departmentId, teamLabel }: Props) {
 
           {/* Turnaround + Aging */}
           <div className="grid lg:grid-cols-2 gap-4">
-            <Panel title="How long tasks take — created to signed off">
+            <Panel title="How long tasks take — created to completed">
               <EChart
                 option={turnaroundHistogramOption(v, a.turnaroundHistogram)}
                 height={260}

@@ -6,7 +6,7 @@ import { useAuth } from '@/lib/auth-context';
 import { startOfWeek, endOfWeek, subWeeks, format, eachWeekOfInterval } from 'date-fns';
 
 /**
- * When a task actually finished. Sign-off is the finish line, so prefer
+ * When a task was signed off, for the weekly counts. Sign-off is the finish line, so prefer
  * closed_at; fall back to completed_at for rows carried over from a system
  * that had no sign-off step.
  */
@@ -318,17 +318,18 @@ export function useTaskStats(startDate?: string, endDate?: string, isAdmin = tru
 
         if (task.status === 'completed' || task.status === 'closed') {
           stat.completed++;
-          const at = finishedAt(task);
+          // Judged on completion, not closing: tasks close by themselves 5 days later.
+          const at = task.completed_at || task.closed_at;
           if (at && task.due_date) {
             const dueDate = new Date(task.due_date + 'T23:59:59');
             if (new Date(at) <= dueDate) {
               stat.onTime++;
             }
           }
-          if (at) {
+          if (task.completed_at) {
             const days = Math.max(
               0,
-              Math.round((new Date(at).getTime() - new Date(task.created_at).getTime()) / 86400000),
+              Math.round((new Date(task.completed_at).getTime() - new Date(task.created_at).getTime()) / 86400000),
             );
             completionDaysMap.get(userId)!.push(days);
           }
