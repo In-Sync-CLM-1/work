@@ -3,3 +3,4 @@ monthly-summary|send-summary|{"period":"monthly"}|30 2 1 * *
 overdue-milestones-daily|rpc:check_overdue_milestones||30 2 * * *
 rmpl-projects-sync|sync-rmpl-projects||*/2 * * * *
 rmpl-employees-sync|sync-rmpl-employees||*/15 * * * *
+auto-close-tasks|rpc:auto_close_completed_tasks||30 19 * * *

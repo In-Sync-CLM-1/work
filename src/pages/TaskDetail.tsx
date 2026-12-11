@@ -310,7 +310,7 @@ export function TaskDetailPage() {
         {task.closed_at && (
           <div className="mt-4 p-3 rounded-md bg-primary/5 border border-primary/20 text-sm">
             <p className="font-medium text-primary">
-              Closed: {formatDateTime(task.closed_at)} by {task.closed_by_user?.full_name || 'Unknown'}
+              Closed: {formatDateTime(task.closed_at)} by {task.closed_by_user?.full_name || 'System'}
             </p>
             {task.closure_reason && <p className="text-primary/80 mt-1">{task.closure_reason}</p>}
           </div>
