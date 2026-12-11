@@ -1,6 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { corsHeaders } from '../_shared/cors.ts';
 import { resolveSender } from '../_shared/notificationSender.ts';
+import { hasMailbox } from '../_shared/mailbox.ts';
 import { toExotelRecipient } from '../_shared/phone.ts';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -405,7 +406,7 @@ Deno.serve(async (req) => {
         }
 
         // Email
-        if (resendApiKey && user.email) {
+        if (resendApiKey && hasMailbox(user.email)) {
           try {
             const html = buildSummaryEmail({
               userName: user.full_name || 'there',

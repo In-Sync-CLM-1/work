@@ -1,6 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { corsHeaders } from '../_shared/cors.ts';
 import { resolveSender } from '../_shared/notificationSender.ts';
+import { hasMailbox } from '../_shared/mailbox.ts';
 import { toExotelRecipient } from '../_shared/phone.ts';
 
 interface NotificationRecord {
@@ -235,7 +236,7 @@ Deno.serve(async (req) => {
 
     // ==================== EMAIL via Resend ====================
     const resendApiKey = sender.resendApiKey;
-    if (resendApiKey && profile.email) {
+    if (resendApiKey && hasMailbox(profile.email)) {
       try {
         const emailRes = await fetch('https://api.resend.com/emails', {
           method: 'POST',

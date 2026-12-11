@@ -424,3 +424,6 @@ s3_secret_key = "env(S3_SECRET_KEY)"
 
 [functions.classify-owner-task]
 verify_jwt = false
+
+[functions.sync-crm-people]
+verify_jwt = false
